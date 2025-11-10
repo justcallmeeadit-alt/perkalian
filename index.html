@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Perkalian Vertikal (Akurat)</title>
+    
+    <!-- Font Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Gaya Umum --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            margin: 0;
+            color: #333;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .main-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 30px 32px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 540px;
+            max-width: 95%;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 18px;
+            font-weight: 700;
+        }
+
+        /* --- Platform Vertikal --- */
+        .vertical-platform {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .platform-row {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            margin-bottom: 6px;
+        }
+
+        .platform-row.label {
+            align-items: flex-start;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #34495e;
+            font-weight: 600;
+        }
+
+        .number-container {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .digit-box {
+            width: 48px;
+            height: 48px;
+            border: 2px solid #bdc3c7;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            -moz-appearance: textfield;
+            background-color: #ffffff;
+            padding: 2px;
+        }
+
+        .digit-box[readonly] {
+            background-color: #f1c40f;
+            border-color: #f39c12;
+            color: #2c3e50;
+            font-weight: 700;
+            cursor: default;
+        }
+
+        .digit-box::-webkit-outer-spin-button,
+        .digit-box::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .digit-box:focus {
+            outline: none;
+            border-color: #8e44ad;
+            box-shadow: 0 0 0 4px rgba(142, 68, 173, 0.14);
+            transform: scale(1.04);
+            z-index: 2;
+        }
+
+        /* --- Pemisah dengan Operator --- */
+        .separator-with-operator {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            margin: 12px 0;
+        }
+        .separator {
+            flex-grow: 1;
+            height: 2px;
+            background-color: #34495e;
+            border: none;
+        }
+        .operator {
+            font-size: 28px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .operator.multiplication { color: #c0392b; }
+        .operator.addition { color: #27ae60; }
+
+        /* --- Animasi --- */
+        @keyframes pop-in {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.12); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate {
+            animation: pop-in 0.36s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- Legenda --- */
+        .legend {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #ecf0f1;
+            font-weight: 600;
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.28);
+        }
+        .legend-item { display: flex; align-items: center; gap: 8px; }
+        .legend-box {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid #bdc3c7;
+        }
+        .legend-box.input { border-color: #8e44ad; background-color: #ffffff; }
+        .legend-box.result { background-color: #f1c40f; border-color: #f39c12; }
+
+        .controls {
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+        .btn {
+            background: #8e44ad;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn.secondary {
+            background: #34495e;
+        }
+
+        @media (max-width: 420px) {
+            .digit-box { width: 40px; height: 42px; font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <h1>Platform Perkalian Vertikal</h1>
+        <div class="vertical-platform" id="platform">
+            
+            <!-- Baris Angka Pertama -->
+            <div class="platform-row label">Angka Pertama</div>
+            <div class="platform-row" id="multiplicand-row" data-max-digits="6">
+                <div class="number-container" aria-label="Angka Pertama">
+                    <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="digit-box" aria-label="multiplicand-digit-1">
+                    <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="digit-box" aria-label="multiplicand-digit-2">
+                    <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="digit-box" aria-label="multiplicand-digit-3">
+                </div>
+            </div>
+
+            <!-- Baris Angka Kedua -->
+            <div class="platform-row label">Angka Kedua</div>
+            <div class="platform-row" id="multiplier-row" data-max-digits="6">
+                <div class="number-container" aria-label="Angka Kedua">
+                    <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="digit-box" aria-label="multiplier-digit-1">
+                    <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="digit-box" aria-label="multiplier-digit-2">
+                    <input type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="digit-box" aria-label="multiplier-digit-3">
+                </div>
+            </div>
+
+            <!-- Pemisah Kali -->
+            <div class="separator-with-operator">
+                <hr class="separator">
+                <span class="operator multiplication">×</span>
+            </div>
+
+            <!-- Baris Hasil Sementara -->
+            <div class="platform-row label">Hasil Sementara</div>
+            <div class="platform-row" id="partial-1">
+                <div class="number-container" aria-label="Hasil Sementara baris 1">
+                    <!-- start with 6 boxes (can be empty) -->
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                </div>
+            </div>
+            <div class="platform-row" id="partial-2">
+                <div class="number-container" aria-label="Hasil Sementara baris 2">
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                </div>
+            </div>
+            <div class="platform-row" id="partial-3">
+                <div class="number-container" aria-label="Hasil Sementara baris 3">
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                </div>
+            </div>
+
+            <!-- Pemisah Tambah -->
+            <div class="separator-with-operator">
+                <hr class="separator">
+                <span class="operator addition">+</span>
+            </div>
+
+            <!-- Baris Hasil Akhir -->
+            <div class="platform-row label">Hasil Akhir</div>
+            <div class="platform-row" id="final-result-row">
+                <div class="number-container" aria-label="Hasil Akhir">
+                    <!-- initial 6 boxes; will be replaced dynamically if needed -->
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                    <input class="digit-box" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="resetBtn" type="button">Reset</button>
+            <button class="btn secondary" id="calculateBtn" type="button">Hitung</button>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item"><div class="legend-box input"></div><span>Input Angka</span></div>
+            <div class="legend-item"><div class="legend-box result"></div><span>Hasil Perhitungan</span></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const platform = document.getElementById('platform');
+            const multiplicandRow = document.getElementById('multiplicand-row');
+            const multiplierRow = document.getElementById('multiplier-row');
+            const partialRows = [
+                document.getElementById('partial-1'),
+                document.getElementById('partial-2'),
+                document.getElementById('partial-3')
+            ];
+            const finalResultRow = document.getElementById('final-result-row');
+            const resetBtn = document.getElementById('resetBtn');
+            const calculateBtn = document.getElementById('calculateBtn');
+
+            const makeDigitInput = (opts = {}) => {
+                const inp = document.createElement('input');
+                inp.type = opts.type || 'tel';
+                inp.inputMode = opts.inputmode || 'numeric';
+                if (opts.pattern) inp.pattern = opts.pattern;
+                if (opts.maxlength) inp.maxLength = opts.maxlength;
+                inp.className = 'digit-box';
+                if (opts.readonly) inp.readOnly = true;
+                if (opts.aria) inp.setAttribute('aria-label', opts.aria);
+                return inp;
+            };
+
+            const clearResults = () => {
+                document.querySelectorAll('#final-result-row .digit-box, #partial-1 .digit-box, #partial-2 .digit-box, #partial-3 .digit-box').forEach(box => {
+                    box.value = '';
+                    box.classList.remove('animate');
+                });
+            };
+
+            const getDigitsFromRow = (rowElement) => {
+                const boxes = Array.from(rowElement.querySelectorAll('.digit-box'));
+                // Join left-to-right; interpret empty as ''
+                return boxes.map(b => b.value || '').join('').replace(/^0+(?=\d)/, ''); // keep single zero if applicable
+            };
+
+            const rightAlignFillRow = (rowElement, numberString, shift = 0) => {
+                // Fill row boxes right-aligned, with optional left shift (used for partials)
+                const boxes = Array.from(rowElement.querySelectorAll('.digit-box'));
+                boxes.forEach(b => { b.value = ''; b.classList.remove('animate'); });
+                if (!numberString) return;
+                const digits = numberString.split('');
+                for (let i = 0; i < digits.length; i++) {
+                    const targetIndex = boxes.length - 1 - shift - i;
+                    if (targetIndex < 0) break;
+                    boxes[targetIndex].value = digits[digits.length - 1 - i]; // place right-to-left
+                    boxes[targetIndex].classList.add('animate');
+                    setTimeout(() => boxes[targetIndex].classList.remove('animate'), 360);
+                }
+            };
+
+            const buildFinalRow = (productString) => {
+                const container = finalResultRow.querySelector('.number-container');
+                container.innerHTML = ''; // clear
+                // Ensure at least product length boxes
+                const needed = Math.max(productString.length, 6);
+                for (let i = 0; i < needed; i++) {
+                    const box = makeDigitInput({ readonly: true });
+                    container.appendChild(box);
+                }
+                // Fill right aligned
+                const boxes = Array.from(container.querySelectorAll('.digit-box'));
+                const digits = productString.split('');
+                for (let i = 0; i < digits.length; i++) {
+                    const targetIndex = boxes.length - digits.length + i;
+                    boxes[targetIndex].value = digits[i];
+                    boxes[targetIndex].classList.add('animate');
+                    setTimeout(() => boxes[targetIndex].classList.remove('animate'), 360);
+                }
+            };
+
+            const calculate = () => {
+                clearResults();
+                
+                const num1Str = getDigitsFromRow(multiplicandRow);
+                const num2Str = getDigitsFromRow(multiplierRow);
+
+                if (num1Str === '' || num2Str === '') {
+                    // clear final display
+                    buildFinalRow('');
+                    return;
+                }
+                const num1 = parseInt(num1Str, 10);
+                const num2 = parseInt(num2Str, 10);
+                if (isNaN(num1) || isNaN(num2)) {
+                    buildFinalRow('');
+                    return;
+                }
+
+                // compute partial products per digit of multiplier (right-to-left)
+                const num1Digits = num1Str.split('').map(Number).reverse();
+                const num2Digits = num2Str.split('').map(Number).reverse();
+
+                // ensure partial rows exist for as many digits as the multiplier (up to 3 partial rows here)
+                partialRows.forEach((row, idx) => {
+                    // clear before populating
+                    row.querySelectorAll('.digit-box').forEach(b => b.value = '');
+                });
+
+                num2Digits.forEach((multiplierDigit, i) => {
+                    let carry = 0;
+                    const productDigits = [];
+                    num1Digits.forEach((multiplicandDigit) => {
+                        const mul = multiplicandDigit * multiplierDigit + carry;
+                        productDigits.push(mul % 10);
+                        carry = Math.floor(mul / 10);
+                    });
+                    if (carry > 0) productDigits.push(carry);
+                    const productString = productDigits.reverse().join('');
+                    const partialRow = partialRows[i];
+                    if (partialRow) {
+                        rightAlignFillRow(partialRow, productString, i);
+                    } else {
+                        // If there are more partials than available rows, ignore (or could create new rows)
+                    }
+                });
+
+                // Build final result from full multiplication (this ensures carries beyond current width are shown)
+                const fullProduct = (num1 * num2).toString();
+                buildFinalRow(fullProduct);
+            };
+
+            // autopaste handler: paste a multi-digit number into a row (right-aligned)
+            const handlePaste = (event) => {
+                const target = event.target;
+                if (!target.classList.contains('digit-box') || target.readOnly) return;
+                event.preventDefault();
+                const paste = (event.clipboardData || window.clipboardData).getData('text');
+                const digits = (paste || '').replace(/\D/g, '');
+                if (!digits) return;
+
+                // find the row container
+                const row = target.closest('.platform-row');
+                if (!row) return;
+                const container = row.querySelector('.number-container');
+                const boxes = Array.from(container.querySelectorAll('.digit-box'));
+
+                // Right-align fill the row with pasted digits (use last digits if longer than boxes)
+                const usable = digits.slice(-boxes.length);
+                for (let i = 0; i < boxes.length; i++) boxes[i].value = '';
+                for (let i = 0; i < usable.length; i++) {
+                    const pos = boxes.length - usable.length + i;
+                    boxes[pos].value = usable[i];
+                    boxes[pos].classList.add('animate');
+                    setTimeout(() => boxes[pos].classList.remove('animate'), 360);
+                }
+                calculate();
+            };
+
+            // input handling: only digits, auto-move, recalc
+            platform.addEventListener('input', (event) => {
+                const target = event.target;
+                if (!target.classList.contains('digit-box') || target.readOnly) return;
+                // keep only last digit typed
+                target.value = (target.value || '').replace(/[^0-9]/g, '').slice(-1);
+                // auto move to next if this box now has a digit
+                if (target.value.length === 1) {
+                    // try to focus next visible input in same container
+                    const container = target.parentElement;
+                    const inputs = Array.from(container.querySelectorAll('.digit-box'));
+                    const idx = inputs.indexOf(target);
+                    if (idx >= 0 && idx < inputs.length - 1) {
+                        inputs[idx + 1].focus();
+                    }
+                }
+                calculate();
+            });
+
+            // keydown navigation: Backspace to previous when empty, arrow left/right, Enter to calculate
+            platform.addEventListener('keydown', (event) => {
+                const target = event.target;
+                if (!target.classList.contains('digit-box') || target.readOnly) return;
+
+                const container = target.parentElement;
+                const inputs = Array.from(container.querySelectorAll('.digit-box'));
+                const idx = inputs.indexOf(target);
+
+                if (event.key === 'Backspace') {
+                    if (target.value === '') {
+                        if (idx > 0) {
+                            inputs[idx - 1].focus();
+                            // allow browser to continue handling (which may clear that previous input)
+                            event.preventDefault();
+                        }
+                    }
+                } else if (event.key === 'ArrowLeft') {
+                    if (idx > 0) {
+                        inputs[idx - 1].focus();
+                        event.preventDefault();
+                    }
+                } else if (event.key === 'ArrowRight') {
+                    if (idx < inputs.length - 1) {
+                        inputs[idx + 1].focus();
+                        event.preventDefault();
+                    }
+                } else if (event.key === 'Enter') {
+                    event.preventDefault();
+                    calculate();
+                }
+            });
+
+            // paste on inputs
+            platform.addEventListener('paste', handlePaste);
+
+            // Reset button
+            resetBtn.addEventListener('click', () => {
+                // clear all input boxes (including result/readOnly)
+                document.querySelectorAll('.digit-box').forEach(b => {
+                    if (!b.readOnly) b.value = '';
+                    else b.value = '';
+                    b.classList.remove('animate');
+                });
+                // restore initial final row (6 boxes)
+                const container = finalResultRow.querySelector('.number-container');
+                container.innerHTML = '';
+                for (let i = 0; i < 6; i++) container.appendChild(makeDigitInput({ readonly: true }));
+                // focus first input
+                const firstInput = multiplicandRow.querySelector('.digit-box');
+                if (firstInput) firstInput.focus();
+            });
+
+            // Calculate button
+            calculateBtn.addEventListener('click', calculate);
+
+            // initial focus
+            const firstInput = multiplicandRow.querySelector('.digit-box');
+            if (firstInput) firstInput.focus();
+        });
+    </script>
+
+</body>
+</html>
